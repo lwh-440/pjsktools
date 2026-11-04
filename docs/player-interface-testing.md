@@ -15,8 +15,12 @@ node scripts/verify-player-interfaces.mjs --report-dir artifacts/player-interfac
 node scripts/verify-player-interfaces.mjs --suite-base https://suite-api.haruki.seiunx.com/public
 ```
 
-The fixed UID inventory lives in `scripts/player-interface-cases.mjs`. JP/EN ranking event IDs and ranks are dated baselines: the verifier discovers the current event first and treats a changed event as baseline rotation instead of claiming that an old UID belongs to the new leaderboard. TW/KR public UIDs are source-coverage probes only and are never used for writes or friend requests.
+The default run checks the current leaderboard and player detail by rank, plus invalid-region, invalid-rank, and unauthenticated requests. To include specific player profiles and Suite coverage, pass a local JSON file with `--cases`. Use the ignored `.runtime/` directory for the file.
 
-The verifier covers the public player and ranking interfaces for JP, EN, TW, KR, and CN, plus invalid-region, invalid-rank, and unauthenticated-request checks. It does not run the removed manual-import, real-user, or profile-analysis flows.
+```bash
+npm run verify:player-interfaces -- --cases .runtime/player-interface-cases.json
+```
+
+Each case has a `region`, a numeric `uid` stored as a string, and a `role` of `ranking`, `suite`, or `source-gap`. Ranking cases also require `baseline.eventId` as a string and `baseline.rank` as a positive integer. The verifier checks the current event first and reports when the event differs from the baseline. The generated local reports contain the identifiers supplied for these cases.
 
 An upstream profile `404` means that the player has not uploaded data to the public database or has not enabled public access. The report records this as `expected-missing`, not as an invalid UID or a release failure. TW/KR Suite gaps confirmed against Moesekai's Haruki Suite dependency are recorded as `known-source-gap` and are not backfilled from another region.

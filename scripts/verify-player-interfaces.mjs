@@ -1,6 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { playerInterfaceCases, rankingRegions } from "./player-interface-cases.mjs";
+
+const rankingRegions = ["jp", "en", "tw", "kr"];
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
@@ -19,6 +20,20 @@ for (let index = 2; index < process.argv.length; index += 1) {
 const suiteBase = args.get("suite-base") ?? "https://suite-api.haruki.seiunx.com/public";
 const toolboxBase = args.get("toolbox-base") ?? "https://toolbox-api-direct.haruki.seiunx.com";
 const reportDir = path.resolve(args.get("report-dir") ?? path.join("artifacts", "player-interface"));
+const casesPath = args.get("cases");
+if (casesPath === "true") throw new Error("--cases requires the path to a JSON file");
+const playerInterfaceCases = casesPath ? JSON.parse(await readFile(casesPath, "utf8")) : [];
+if (!Array.isArray(playerInterfaceCases) || playerInterfaceCases.some((item) =>
+  !item || !["jp", "en", "tw", "kr", "cn"].includes(item.region) ||
+  typeof item.uid !== "string" || !/^\d+$/.test(item.uid) ||
+  !["ranking", "suite", "source-gap"].includes(item.role) ||
+  (item.role === "ranking" && (
+    typeof item.baseline?.eventId !== "string" ||
+    !Number.isInteger(item.baseline?.rank) || item.baseline.rank < 1
+  ))
+)) {
+  throw new Error("--cases must contain a JSON array of player cases with valid regions, UIDs, roles and ranking baselines");
+}
 
 process.env.PJSKTOOLS_FORCE_MEMORY_STORE = "true";
 process.env.PJSKTOOLS_FAST_MASTER_REFRESH = "true";

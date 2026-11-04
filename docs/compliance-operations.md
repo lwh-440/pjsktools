@@ -31,6 +31,10 @@ docker compose --env-file .env.production -f compose.prod.yml logs --no-log-pref
 日志不得出现 URL、密码或 token。只有两个 one-shot 服务均为退出码 0 且 API 健康检查通过，
 才允许 Caddy 接入流量。
 
+生产网页发布前，在 `.env.production` 中设置 `VITE_COMPLIANCE_CONTACT_EMAIL` 为可收信的项目角色邮箱，
+然后重建 `caddy` 镜像。从网页或 Android 打开“安全与举报”，验证邮件入口指向该邮箱并能收到测试邮件。
+缺少此配置时，网页仍可查看举报流程，但不会显示邮件入口。
+
 以下项目全部具备后才可启用定时任务：
 
 1. COS 私有桶、生命周期与最小权限 CAM 子账号已由控制台创建并实测。

@@ -1,7 +1,18 @@
 import { Link } from "react-router";
 import { HARUKI_FEATURE_ENABLED } from "../features";
 
+const CONTACT_EMAIL = import.meta.env.VITE_COMPLIANCE_CONTACT_EMAIL?.trim() ?? "";
 const POLICY_EFFECTIVE_DATE = "2026 年 8 月 4 日";
+
+function contactMailto(subject: string) {
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`SEKAI TOOLS ${subject}`)}`;
+}
+
+function ContactLink({ subject }: { subject: string }) {
+  return CONTACT_EMAIL
+    ? <a href={contactMailto(subject)}>{CONTACT_EMAIL}</a>
+    : <Link to="/security">安全与举报</Link>;
+}
 
 function LegalPageHeader({ title, summary }: { title: string; summary: string }) {
   return (
@@ -18,8 +29,8 @@ function LegalContactCard() {
   return (
     <aside className="legal-contact-card" aria-label="隐私与安全联系渠道">
       <strong>需要帮助？</strong>
-      <span>隐私及个人信息事项：<a href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20隐私事项">contact@example.invalid</a></span>
-      <span>安全漏洞、违法信息及其他举报：<a href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20安全与举报">contact@example.invalid</a></span>
+      <span>隐私及个人信息事项：<ContactLink subject="隐私事项" /></span>
+      <span>安全漏洞、违法信息及其他举报：<ContactLink subject="安全与举报" /></span>
       <Link to="/security">查看安全与举报流程</Link>
     </aside>
   );
@@ -78,7 +89,7 @@ export function PrivacyPage() {
       <section>
         <h3>6. 你的权利</h3>
         <p>登录后可查询和更正账号资料、导出个人数据 JSON、解除 QQ 关联、清除 Android 本地缓存并注销账号。注销需要二次确认和重新验证；完成后将删除账号、会话、绑定、收藏、成绩、卡组和玩家快照。法律法规另有保存要求的内容会被隔离，仅在规定期限内保存。</p>
-        <p>你也可以通过 <a href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20隐私权利请求">contact@example.invalid</a> 提出访问、更正、删除、撤回授权或投诉请求。我们会核验请求人身份，并在法律规定的期限内处理。</p>
+        <p>你也可以通过 <ContactLink subject="隐私权利请求" /> 提出访问、更正、删除、撤回授权或投诉请求。我们会核验请求人身份，并在法律规定的期限内处理。</p>
       </section>
 
       <section>
@@ -116,7 +127,7 @@ export function TermsPage() {
 
       <section>
         <h3>4. 账号与安全</h3>
-        <p>你应妥善保护邮箱、QQ 账号、验证码和设备，不得转让、出租账号或协助他人绕过安全措施。发现异常登录或账号被盗时，请立即修改相关第三方账号凭据并联系 <a href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20账号安全问题">contact@example.invalid</a>。</p>
+        <p>你应妥善保护邮箱、QQ 账号、验证码和设备，不得转让、出租账号或协助他人绕过安全措施。发现异常登录或账号被盗时，请立即修改相关第三方账号凭据并联系 <ContactLink subject="账号安全问题" />。</p>
       </section>
 
       <section>
@@ -142,7 +153,7 @@ export function TermsPage() {
 
       <section>
         <h3>8. 联系我们</h3>
-        <p>对协议有疑问，可联系 <a href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20用户协议咨询">contact@example.invalid</a>；安全或违法信息问题请使用 <Link to="/security">安全与举报</Link>渠道。</p>
+        <p>对协议有疑问，可联系 <ContactLink subject="用户协议咨询" />；安全或违法信息问题请使用 <Link to="/security">安全与举报</Link>渠道。</p>
       </section>
 
       <LegalContactCard />
@@ -158,23 +169,23 @@ export function SecurityPage() {
         summary="统一接收安全漏洞、违法信息和隐私投诉；紧急风险会优先止损、核查并记录处置过程。"
       />
 
-      <section className="security-channel-grid">
-        <a className="security-channel-card" href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20安全漏洞报告">
+      {CONTACT_EMAIL ? <section className="security-channel-grid">
+        <a className="security-channel-card" href={contactMailto("安全漏洞报告")}>
           <strong>安全漏洞</strong>
           <span>账号、接口、服务器、数据泄露或其他技术风险</span>
-          <small>contact@example.invalid</small>
+          <small>{CONTACT_EMAIL}</small>
         </a>
-        <a className="security-channel-card" href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20违法信息举报">
+        <a className="security-channel-card" href={contactMailto("违法信息举报")}>
           <strong>违法信息举报</strong>
           <span>公开页面中涉嫌违法、侵权或需要紧急停止展示的内容</span>
-          <small>contact@example.invalid</small>
+          <small>{CONTACT_EMAIL}</small>
         </a>
-        <a className="security-channel-card" href="mailto:contact@example.invalid?subject=SEKAI%20TOOLS%20隐私投诉">
+        <a className="security-channel-card" href={contactMailto("隐私投诉")}>
           <strong>隐私投诉</strong>
           <span>个人信息查询、更正、删除、撤回授权或账号注销问题</span>
-          <small>contact@example.invalid</small>
+          <small>{CONTACT_EMAIL}</small>
         </a>
-      </section>
+      </section> : <p>此实例尚未配置隐私、安全与举报联系邮箱。</p>}
 
       <section>
         <h3>报告时请提供</h3>

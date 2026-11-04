@@ -176,6 +176,7 @@ services:
       args:
         VITE_API_BASE_URL: ${PUBLIC_API_BASE_URL}
         VITE_HARUKI_FEATURE_ENABLED: ${VITE_HARUKI_FEATURE_ENABLED:-true}
+        VITE_COMPLIANCE_CONTACT_EMAIL: ${VITE_COMPLIANCE_CONTACT_EMAIL:-}
         NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
     restart: unless-stopped
     environment:
